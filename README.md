@@ -307,7 +307,7 @@ provisioner to be added if you want `destroy` to do that automatically.
     empty after the Pi was moved: replies to the network it was now on fell
     through to `wg0` and SSH and the web app from there timed out, with
     everything else looking healthy. `./wga test` checks that the tables are
-    filled and that a marked reply to `1.1.1.1` and to `10.0.0.1` leaves via
+    filled and that a marked reply to `1.1.1.1` and to `192.168.0.1` leaves via
     `eth0`; `tests/test_local_routing.py` checks the script and hook in a
     throwaway network namespace, including the link-flap case.
   - **Everything else** - AP clients' own traffic, and any new connection the
@@ -326,6 +326,13 @@ provisioner to be added if you want `destroy` to do that automatically.
     of this regardless (see above).
 - **DHCP/DNS**: `dnsmasq` on `br-ap`, range and netmask derived from `ap_net`;
   clients get the Pi as DNS, which forwards to the Pi's own resolver.
+- **Home network names** (optional): set `home_dns_server` and
+  `home_dns_zones` and `dnsmasq` looks up just those zones on that server,
+  through the tunnel; for example `local-network` and
+  `0.168.192.in-addr.arpa` on `192.168.0.3`. Those names fail while the tunnel
+  is down; other lookups are unaffected. The `DNS =` line in the WireGuard
+  client config plays no part, since it is stripped before it reaches the Pi.
+  Use full names (`host.local-network`): no search suffix is handed to clients.
 - **Always reachable**: the bridge and hostapd units are hotplug-safe — the
   AP starts as soon as the USB adapter appears, even without eth0 or wlan0.
 - Re-running `setup_ap.sh` (directly, or via `./wga apply`) is always safe,

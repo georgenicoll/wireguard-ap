@@ -91,6 +91,8 @@ locals {
     dhcp_start = local.dhcp_start
     dhcp_end   = local.dhcp_end
     lease      = var.lease
+    home_dns_rule = (var.home_dns_server == "" ? "" :
+    "server=/${join("/", var.home_dns_zones)}/${var.home_dns_server}")
   })
 }
 

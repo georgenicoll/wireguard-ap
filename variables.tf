@@ -99,6 +99,32 @@ variable "lease" {
   default     = "15m"
 }
 
+# --- Home network names -------------------------------------------------------
+
+variable "home_dns_server" {
+  description = "DNS server for names on the home network, reached through the WireGuard tunnel (e.g. \"192.168.0.3\"). The AP's dnsmasq sends only lookups under home_dns_zones there; everything else goes to the AP's usual upstream resolver. Empty (the default) adds no rule."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.home_dns_server == "" || can(cidrhost("${var.home_dns_server}/32", 0))
+    error_message = "home_dns_server must be empty or an IPv4 address."
+  }
+}
+
+variable "home_dns_zones" {
+  description = "Domains to look up on home_dns_server. Include the reverse zone (e.g. \"0.168.192.in-addr.arpa\" for 192.168.0.0/24) to resolve addresses back to names. Ignored when home_dns_server is empty."
+  type        = list(string)
+  default     = ["local-network"]
+
+  validation {
+    # An empty list or entry would render "server=//<ip>" or "server=/<ip>",
+    # which dnsmasq reads as something else entirely.
+    condition     = length(var.home_dns_zones) > 0 && alltrue([for z in var.home_dns_zones : can(regex("^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*$", z))])
+    error_message = "home_dns_zones must be a non-empty list of domain names without leading or trailing dots."
+  }
+}
+
 # --- WireGuard uplink to wireguard-router -----------------------------------
 
 variable "wireguard_client_name" {

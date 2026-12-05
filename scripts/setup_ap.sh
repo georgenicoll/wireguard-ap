@@ -133,6 +133,8 @@ EOF
 # exclusion lists) that want a name to match against - note ".local" is
 # reserved for mDNS (RFC 6762), so a resolver that tries mDNS before its
 # configured DNS server could still miss this on some clients.
+# HOME_DNS_RULE (may be empty) sends home-network names to the home DNS server
+# through the tunnel, leaving all other lookups on the usual upstream.
 rm -f /etc/dnsmasq.d/mnh-ap.conf
 cat >/etc/dnsmasq.d/mnh-ap.conf <<EOF
 interface=${BR}
@@ -142,6 +144,7 @@ dhcp-range=${DHCP_START},${DHCP_END},${AP_NETMASK},${LEASE}
 dhcp-option=option:router,${AP_IP}
 host-record=wireguard-ap,wireguard-ap.local,${AP_IP}
 strict-order
+${HOME_DNS_RULE:-}
 EOF
 
 mkdir -p /etc/systemd/system/dnsmasq.service.d
