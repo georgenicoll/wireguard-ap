@@ -35,6 +35,13 @@ lease  = "15m"
 # Joining an upstream Wi-Fi network in "uplink" mode isn't set here - SSH in
 # and run ~/uplink_wifi.sh "SSID" "password" once you know the network.
 
+# --- Home network names -----------------------------------------------------
+
+# Look up names under these zones on a DNS server at home, over the WireGuard
+# tunnel. Everything else uses the AP's usual upstream. Leave unset to disable.
+# home_dns_server = "192.168.0.3"
+# home_dns_zones  = ["local-network", "0.168.192.in-addr.arpa"]
+
 # --- WireGuard uplink to wireguard-router -----------------------------------
 
 # This Pi's peer name in wireguard-router's key store. wga fetches its
